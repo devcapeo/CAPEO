@@ -118,3 +118,11 @@ a.listingTitle:hover { color: var(--gold-soft); }
 @media (max-width: 720px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.editLink {
+  color: var(--gold-soft);
+}
+
+.editLink:hover {
+  text-decoration: underline;
+}

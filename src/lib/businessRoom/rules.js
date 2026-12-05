@@ -103,7 +103,7 @@ export const formatTimestamp = (value) => timeFormatter.format(new Date(value))
 /* Messages d'erreur de la base, traduits pour les membres */
 export function roomErrorMessage(error, fallback = 'Une erreur est survenue. Réessayez dans un instant.') {
   const message = error?.message ?? ''
-  if (/identité doit être vérifiée/i.test(message)) return 'Votre identité doit être vérifiée.'
+  if (/identité doit être vérifiée/i.test(message)) return 'Votre profil doit être validé par l’équipe CAPEO.'
   if (/décliné/i.test(message)) return 'Le vendeur a décliné votre demande.'
   if (/row-level security|violates row-level/i.test(message)) return "Action non autorisée dans cette Business Room."
   if (/mime|file type|not supported/i.test(message)) return 'Format de fichier non accepté.'

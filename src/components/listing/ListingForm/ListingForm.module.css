@@ -96,3 +96,9 @@
   .figure > :first-child { grid-column: 1 / -1; }
   .actions { flex-direction: column-reverse; }
 }
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+}

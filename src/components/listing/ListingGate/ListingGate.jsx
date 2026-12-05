@@ -3,13 +3,15 @@
 import Button from '@/components/ui/Button/Button'
 import Card from '@/components/ui/Card/Card'
 import Spinner from '@/components/ui/Spinner/Spinner'
+import { useSearchParams } from 'next/navigation'
 import { useAuth } from '@/components/auth/AuthProvider/auth.logic'
 import ListingForm from '@/components/listing/ListingForm/ListingForm'
 import styles from './ListingGate.module.css'
 
-/* Le dépôt d'annonce est réservé aux membres connectés. */
+/* Le dépôt d'annonce est réservé aux membres connectés ; ?annonce=<id> ouvre une annonce existante en modification. */
 export default function ListingGate() {
   const { status } = useAuth()
+  const editId = useSearchParams().get('annonce')
 
   if (status === 'loading') {
     return (
@@ -28,12 +30,12 @@ export default function ListingGate() {
           examinée par notre équipe avant publication.
         </p>
         <div className={styles.actions}>
-          <Button href="/inscription?suite=/deposer-un-actif">Créer un compte</Button>
-          <Button href="/connexion?suite=/deposer-un-actif" variant="glass">Se connecter</Button>
+          <Button href="/inscription?suite=%2Fdeposer-un-actif">Créer un compte</Button>
+          <Button href="/connexion?suite=%2Fdeposer-un-actif" variant="glass">Se connecter</Button>
         </div>
       </Card>
     )
   }
 
-  return <ListingForm />
+  return <ListingForm key={editId ?? 'nouvelle'} editId={editId} />
 }

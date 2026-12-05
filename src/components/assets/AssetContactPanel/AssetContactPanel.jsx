@@ -30,7 +30,7 @@ export default function AssetContactPanel({ asset }) {
         <Button href={room} fullWidth>Accéder à la Business Room</Button>
         <Button href={room} variant="glass" fullWidth>Contacter le vendeur</Button>
         <p className={styles.hint}>
-          Votre identité doit être vérifiée avant toute prise de contact. Sans frais, sans commission.
+          Chaque membre est vérifié par l’équipe CAPEO avant toute prise de contact. Sans frais, sans commission.
         </p>
       </div>
 

@@ -5,6 +5,7 @@ import { useAuth } from '@/components/auth/AuthProvider/auth.logic'
 import { DEMO_ASSETS } from '@/data/demoAssets'
 import * as roomApi from '@/lib/businessRoom/api'
 import { roomErrorMessage } from '@/lib/businessRoom/rules'
+import { isVerifiedMember } from '@/config/verification'
 import { trackAction } from '@/lib/analytics/tracker'
 
 const POLL_INTERVAL = 10000
@@ -21,7 +22,7 @@ export function useBusinessRoom(slug) {
   const [error, setError] = useState(null)
 
   const isSeller = Boolean(asset && user && asset.seller_id === user.id)
-  const isVerified = profile?.kyc_status === 'verified'
+  const isVerified = isVerifiedMember(profile)
 
   const loadRoomData = useCallback(async (assetId) => {
     const [participants, messages, documents, intentions] = await Promise.all([
@@ -54,7 +55,7 @@ export function useBusinessRoom(slug) {
         setPhase('room')
         return
       }
-      if (profile.kyc_status !== 'verified') {
+      if (!isVerifiedMember(profile)) {
         setPhase('unverified')
         return
       }

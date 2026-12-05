@@ -1,3 +1,5 @@
+import { photoUrl } from './photos'
+
 /* ============================================
    Conversion d'une ligne de la table `assets` (Supabase) vers le format d'annonce du site.
    Fonctions pures : les composants ne connaissent qu'un seul format.
@@ -23,6 +25,7 @@ export const PUBLIC_ASSET_COLUMNS = [
   'featured',
   'seller_kind',
   'published_at',
+  'photos',
 ].join(', ')
 
 const SELLER_KIND_LABELS = { particulier: 'Particulier', professionnel: 'Professionnel' }
@@ -48,5 +51,7 @@ export function mapAssetRow(row) {
     /* Une annonce publiée émane toujours d'un vendeur dont l'identité a été vérifiée */
     seller: { kind: SELLER_KIND_LABELS[row.seller_kind] ?? 'Particulier', verified: true },
     publishedAt: (row.published_at ?? '').slice(0, 10),
+    photos: (row.photos ?? []).map(photoUrl),
+    isDemo: false,
   }
 }

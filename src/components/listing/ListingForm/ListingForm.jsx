@@ -10,6 +10,8 @@ import Input from '@/components/ui/Input/Input'
 import Select from '@/components/ui/Select/Select'
 import FormStatus from '@/components/auth/FormStatus/FormStatus'
 import SellerDataNotice from '@/components/assets/SellerDataNotice/SellerDataNotice'
+import Spinner from '@/components/ui/Spinner/Spinner'
+import PhotoPicker from '@/components/listing/PhotoPicker/PhotoPicker'
 import { useListingForm } from './listingForm.logic'
 import styles from './ListingForm.module.css'
 
@@ -22,12 +24,27 @@ const FAMILY_OPTIONS = ASSET_FAMILIES.map((family) => ({
 const REGION_OPTIONS = FRENCH_REGIONS.map((region) => ({ value: region, label: region }))
 
 /* Formulaire de dépôt d'annonce. Toutes les valeurs saisies sont des données du vendeur. */
-export default function ListingForm() {
-  const { values, errors, pending, serverError, bind, setFigure, addFigure, removeFigure, save } = useListingForm()
+export default function ListingForm({ editId }) {
+  const form = useListingForm(editId)
+  const { values, errors, pending, serverError, bind, setFigure, addFigure, removeFigure, save } = form
   const typeOptions = (getFamily(values.family)?.types ?? []).map((type) => ({ value: type.slug, label: type.label }))
+
+  if (form.loading) {
+    return (
+      <div className={styles.loading}>
+        <Spinner />
+      </div>
+    )
+  }
 
   return (
     <form className={styles.form} onSubmit={(event) => event.preventDefault()} noValidate>
+      {form.existing?.status === 'published' && (
+        <FormStatus tone="info">Cette annonce est publiée : une fois modifiée, elle repasse en examen avant d&apos;être republiée.</FormStatus>
+      )}
+      {form.existing?.status === 'rejected' && form.existing.review_note && (
+        <FormStatus tone="info">Motif transmis par l&apos;équipe : {form.existing.review_note}</FormStatus>
+      )}
       {errors.vocabulary && <FormStatus tone="error">{errors.vocabulary}</FormStatus>}
       {serverError && <FormStatus tone="error">{serverError}</FormStatus>}
 
@@ -44,6 +61,17 @@ export default function ListingForm() {
           maxLength={LIMITS.summary}
           hint={`Une ou deux phrases, ${LIMITS.summary} caractères au maximum.`}
           {...bind('summary')}
+        />
+      </Card>
+
+      <Card padding="lg" className={styles.section}>
+        <h2 className={styles.sectionTitle}>Photos</h2>
+        <PhotoPicker
+          photos={form.photos}
+          onAdd={form.addPhotos}
+          onRemove={form.removePhoto}
+          onCover={form.coverPhoto}
+          error={form.photoError}
         />
       </Card>
 

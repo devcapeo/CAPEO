@@ -7,6 +7,7 @@ import Card from '@/components/ui/Card/Card'
 import Spinner from '@/components/ui/Spinner/Spinner'
 import SectionHeading from '@/components/common/SectionHeading/SectionHeading'
 import FormStatus from '@/components/auth/FormStatus/FormStatus'
+import { IDENTITY_MODE } from '@/config/verification'
 import { KYC_LABELS, LISTING_STATUS, REVIEW_LABELS, useAccount } from './accountOverview.logic'
 import styles from './AccountOverview.module.css'
 
@@ -34,6 +35,7 @@ export default function AccountOverview() {
       </div>
 
       <div className={styles.grid}>
+        {IDENTITY_MODE === 'stripe' && (
         <Card padding="lg" accent className={styles.card}>
           <div className={styles.cardHead}>
             <p className={styles.cardTitle}>Vérification d&apos;identité</p>
@@ -47,10 +49,11 @@ export default function AccountOverview() {
           )}
           {verification.status === 'error' && <FormStatus tone="error">{verification.message}</FormStatus>}
         </Card>
+        )}
 
-        <Card padding="lg" className={styles.card}>
+        <Card padding="lg" accent={IDENTITY_MODE === 'equipe'} className={styles.card}>
           <div className={styles.cardHead}>
-            <p className={styles.cardTitle}>Examen du profil</p>
+            <p className={styles.cardTitle}>{IDENTITY_MODE === 'equipe' ? 'Vérification par l’équipe' : 'Examen du profil'}</p>
             <Badge tone={review.tone} dot>{review.label}</Badge>
           </div>
           <p className={styles.text}>{review.text}</p>
@@ -115,7 +118,18 @@ export default function AccountOverview() {
                     ) : (
                       <p className={styles.listingTitle}>{listing.title}</p>
                     )}
-                    <p className={styles.listingMeta}>{listing.city}</p>
+                    <p className={styles.listingMeta}>
+                      {listing.city}
+                      {listing.status !== 'archived' && (
+                        <>
+                          {' · '}
+                          <Link href={`/deposer-un-actif?annonce=${listing.id}`} className={styles.editLink}>Modifier</Link>
+                        </>
+                      )}
+                    </p>
+                    {listing.status === 'rejected' && listing.review_note && (
+                      <p className={styles.listingMeta}>Motif : {listing.review_note}</p>
+                    )}
                   </div>
                   <Badge tone={listingStatus.tone} dot>{listingStatus.label}</Badge>
                 </li>

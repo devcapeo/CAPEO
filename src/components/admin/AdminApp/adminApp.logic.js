@@ -25,7 +25,7 @@ const sectionFromHash = () => {
 
 /* Accès (admin uniquement), section affichée (synchronisée avec l'ancre de l'URL) et période d'analyse */
 export function useAdminShell() {
-  const { status, profile } = useAuth()
+  const { status, profile, signOut } = useAuth()
   const [section, setSection] = useState('overview')
   const [periodKey, setPeriodKey] = useState('30d')
   const [custom, setCustom] = useState(() => ({ from: toInputDate(Date.now() - 29 * 864e5), to: toInputDate(Date.now()) }))
@@ -59,6 +59,7 @@ export function useAdminShell() {
   return {
     access,
     profile,
+    signOut,
     section,
     navigate,
     period,

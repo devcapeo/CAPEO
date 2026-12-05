@@ -179,3 +179,27 @@ export function toAssetRow(values, { submitting }) {
     status: submitting ? 'pending_review' : 'draft',
   }
 }
+
+/* Annonce enregistrée → valeurs du formulaire (modification d'une annonce existante) */
+export function fromAssetRow(row) {
+  const figures = Array.isArray(row.figures) && row.figures.length
+    ? row.figures.map((figure) => ({ ...emptyFigure(), label: figure.label ?? '', value: String(figure.value ?? ''), unit: figure.unit ?? 'text', financial: Boolean(figure.financial) }))
+    : [emptyFigure()]
+  return {
+    ...INITIAL_LISTING,
+    family: row.family,
+    type: row.type === 'non-precise' ? '' : row.type,
+    title: row.title ?? '',
+    summary: row.summary ?? '',
+    city: row.city ?? '',
+    region: row.region ?? '',
+    price: row.price ? String(row.price) : '',
+    priceOnRequest: row.price === null,
+    description: (row.description ?? []).join('\n\n'),
+    highlights: (row.highlights ?? []).join('\n'),
+    documents: (row.document_labels ?? []).join('\n'),
+    figures,
+    coAcquisition: Boolean(row.co_acquisition),
+    certify: false,
+  }
+}

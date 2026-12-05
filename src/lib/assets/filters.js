@@ -26,8 +26,10 @@ export function hasActiveFilters(filters) {
   return FILTER_KEYS.some((key) => Boolean(filters[key]))
 }
 
+/* Annonces réelles avant les exemples, puis mises en avant, puis les plus récentes */
 export function sortAssets(assets) {
   return [...assets].sort((a, b) => {
+    if (Boolean(a.isDemo) !== Boolean(b.isDemo)) return a.isDemo ? 1 : -1
     if (a.featured !== b.featured) return a.featured ? -1 : 1
     return b.publishedAt.localeCompare(a.publishedAt)
   })

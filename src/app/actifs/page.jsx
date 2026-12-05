@@ -9,6 +9,10 @@ import AssetGrid from '@/components/assets/AssetGrid/AssetGrid'
 import AssetExplorer from '@/components/assets/AssetExplorer/AssetExplorer'
 import styles from './actifs.module.css'
 
+
+/* Catalogue régénéré à chaque décision de modération et au plus tard toutes les 5 minutes */
+export const revalidate = 300
+
 export const metadata = {
   title: 'Actifs disponibles',
   description:

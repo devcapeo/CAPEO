@@ -15,8 +15,8 @@ export const KYC_LABELS = {
 }
 
 export const REVIEW_LABELS = {
-  pending: { tone: 'cobalt', label: 'En examen', text: 'Notre équipe examine votre profil, un par un.' },
-  approved: { tone: 'success', label: 'Validé', text: 'Votre profil a été validé par notre équipe.' },
+  pending: { tone: 'cobalt', label: 'En examen', text: "Un membre de l'équipe CAPEO examine votre profil, en général sous 48 heures, et peut vous appeler pour confirmer votre identité. Une fois validé, vous pourrez contacter les vendeurs et rejoindre les Business Rooms." },
+  approved: { tone: 'success', label: 'Validé', text: 'Votre profil a été validé par notre équipe : vous pouvez contacter les vendeurs et rejoindre les Business Rooms.' },
   rejected: { tone: 'danger', label: 'Non validé', text: 'Votre profil n’a pas été validé. Contactez-nous pour en savoir plus.' },
 }
 
@@ -51,7 +51,7 @@ export function useAccount() {
     Promise.all([
       supabase
         .from('assets')
-        .select('id, slug, title, city, status, updated_at')
+        .select('id, slug, title, city, status, review_note, updated_at')
         .eq('seller_id', auth.user.id)
         .order('updated_at', { ascending: false }),
       supabase.from('favorites').select('asset_id', { count: 'exact', head: true }),

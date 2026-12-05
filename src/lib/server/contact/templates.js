@@ -90,3 +90,18 @@ export function listingReviewedEmail({ assetTitle, status, note, url }) {
     }),
   }
 }
+
+export function memberApprovedEmail({ firstName, url }) {
+  return {
+    subject: 'Votre profil CAPEO est validé',
+    ...layout({
+      title: `Bienvenue dans le cercle CAPEO${firstName ? `, ${firstName}` : ''}`,
+      lines: [
+        "L'équipe CAPEO a validé votre profil.",
+        'Vous pouvez désormais contacter les vendeurs, demander l’accès aux Business Rooms et publier vos actifs.',
+      ],
+      cta: 'Explorer les actifs',
+      url,
+    }),
+  }
+}

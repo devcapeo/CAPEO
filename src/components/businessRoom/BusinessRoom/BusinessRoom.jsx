@@ -78,7 +78,7 @@ export default function BusinessRoom({ slug, showListingLink }) {
       {heading}
       {isSeller && !isVerified && (
         <FormStatus tone="info">
-          Vous êtes le vendeur de cet actif. Vérifiez votre identité depuis votre espace pour écrire et partager des documents.
+          Vous êtes le vendeur de cet actif. Votre profil doit être validé par l&apos;équipe CAPEO pour écrire et partager des documents.
         </FormStatus>
       )}
       {isSeller && asset.status !== 'published' && (

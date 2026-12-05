@@ -47,7 +47,7 @@ export default function RoomAccess({ phase, slug, error, onRequest }) {
   const content = {
     anonymous: {
       title: 'Connectez-vous pour accéder à la Business Room',
-      text: "La Business Room est réservée aux membres dont l'identité est vérifiée. Créez votre compte en quelques minutes.",
+      text: "La Business Room est réservée aux membres vérifiés par l'équipe CAPEO. Créez votre compte en quelques minutes.",
       actions: (
         <>
           <Button href={`/inscription?suite=${next}`}>Créer un compte</Button>
@@ -56,9 +56,9 @@ export default function RoomAccess({ phase, slug, error, onRequest }) {
       ),
     },
     unverified: {
-      title: 'Vérifiez votre identité',
-      text: "Seuls les membres dont l'identité est vérifiée peuvent contacter un vendeur et rejoindre une Business Room. La vérification se fait en quelques minutes depuis votre espace.",
-      actions: <Button href="/espace">Vérifier mon identité</Button>,
+      title: 'Profil en cours de vérification',
+      text: "Seuls les membres vérifiés peuvent contacter un vendeur et rejoindre une Business Room. L'équipe CAPEO examine chaque profil, en général sous 48 heures : vous serez prévenu dès que le vôtre est validé.",
+      actions: <Button href="/espace">Voir mon espace</Button>,
     },
     demo: {
       title: 'Business Room non ouverte',

@@ -6,6 +6,8 @@
         corps : { assetId, event: 'request' | 'decision' | 'message' | 'document', targetUserId? }
    POST /api/contact?action=listing-review  → informe le vendeur de la décision de modération (admin)
         corps : { assetId }
+   POST /api/contact?action=member-review   → informe un membre que son profil est validé (admin)
+        corps : { userId }
    ============================================ */
 
 import { readServerEnv } from '@/lib/server/env'
@@ -13,7 +15,7 @@ import { json, jsonError } from '@/lib/server/http'
 import { createAdminClient, getUserFromRequest } from '@/lib/server/supabaseAdmin'
 import { notifyRoomEvent, ROOM_EVENTS } from '@/lib/server/contact/roomNotifications'
 import { sendEmail } from '@/lib/server/contact/resend'
-import { listingReviewedEmail } from '@/lib/server/contact/templates'
+import { listingReviewedEmail, memberApprovedEmail } from '@/lib/server/contact/templates'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -66,9 +68,32 @@ async function listingReview(request) {
   return json({ sent: Number(await sendEmail(values.resendApiKey, { to: seller.user.email, ...mail })) })
 }
 
+async function memberReview(request) {
+  const { values, missing } = readServerEnv(['supabaseSecretKey', 'resendApiKey'])
+  if (missing.length) return json({ sent: 0, skipped: true })
+
+  const admin = createAdminClient(values.supabaseSecretKey)
+  const user = await getUserFromRequest(request, admin)
+  if (!user) return jsonError(401, 'Connexion requise.')
+  const { data: me } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle()
+  if (me?.role !== 'admin') return jsonError(403, 'Accès réservé à l’équipe CAPEO.')
+
+  const { userId } = await request.json().catch(() => ({}))
+  if (!UUID.test(userId ?? '')) return jsonError(400, 'Requête invalide.')
+
+  const { data: profile } = await admin.from('profiles').select('first_name, review_status').eq('id', userId).maybeSingle()
+  if (profile?.review_status !== 'approved') return json({ sent: 0 })
+  const { data: member } = await admin.auth.admin.getUserById(userId)
+  if (!member?.user?.email) return json({ sent: 0 })
+
+  const mail = memberApprovedEmail({ firstName: profile.first_name, url: `${new URL(request.url).origin}/actifs` })
+  return json({ sent: Number(await sendEmail(values.resendApiKey, { to: member.user.email, ...mail })) })
+}
+
 const ACTIONS = {
   'room-event': roomEvent,
   'listing-review': listingReview,
+  'member-review': memberReview,
 }
 
 export async function POST(request) {

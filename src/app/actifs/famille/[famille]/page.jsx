@@ -13,6 +13,10 @@ import FamilyComingSoon from '@/components/assets/FamilyComingSoon/FamilyComingS
 import styles from '../../actifs.module.css'
 
 /* Une page par famille, générée au build ; toute autre URL renvoie une 404. */
+
+/* Catalogue régénéré à chaque décision de modération et au plus tard toutes les 5 minutes */
+export const revalidate = 300
+
 export const dynamicParams = false
 
 export function generateStaticParams() {

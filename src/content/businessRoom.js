@@ -7,7 +7,7 @@ export const ROOM_INTRO =
   "Un espace privé par actif : le vendeur et les acquéreurs qu'il a admis échangent, partagent des documents et indiquent leurs intentions. Tout est horodaté et conservé."
 
 export const ROOM_FRAMEWORK = [
-  'Accès réservé aux membres dont l’identité est vérifiée, admis par le vendeur.',
+  'Accès réservé aux membres vérifiés par l’équipe CAPEO, admis par le vendeur.',
   'Messages et documents sont horodatés : ils ne peuvent être ni modifiés ni supprimés.',
   'Les intentions déclarées ne sont pas contractuelles et n’engagent personne.',
   'Aucun fonds ne transite par CAPEO : la transaction se conclut hors plateforme, avec vos conseils.',

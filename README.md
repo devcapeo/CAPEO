@@ -85,3 +85,11 @@ Webhook Stripe à déclarer : `https://<domaine>/api/compte?action=stripe-webhoo
 `/admin`, réservé aux profils `role = 'admin'` (contrôlé en base par chaque fonction `admin_*`).
 Analyse : vue d'ensemble, audience, pages et fiches, clics et conversions, en direct. Gestion : membres (parcours complet), modération des annonces, Business Rooms (compteurs uniquement).
 Mesure d'audience : table `analytics_events`, sans IP ni service tiers, conservation 25 mois, opposition sur /confidentialite, visites des admins exclues, collecte active sur capeo.org uniquement.
+
+## Lancement : vérification par l'équipe
+
+`NEXT_PUBLIC_IDENTITY_MODE` : `equipe` (défaut) = chaque profil est validé à la main dans /admin (Membres → Valider le profil), aucune pièce d'identité n'est demandée ni stockée ; `stripe` = vérification Stripe Identity.
+Un membre est vérifié si `review_status = 'approved'` OU `kyc_status = 'verified'` (fonction `is_verified_member`).
+
+`CATALOG_SOURCE` : `mixte` (défaut) = vraies annonces publiées puis exemples marqués « Démo » ; `supabase` au lancement public ; `demo`.
+Photos d'annonce : bucket public `asset-photos`, `<vendeur>/<uuid>.webp`, réduites à 1920 px dans le navigateur, 12 maximum.

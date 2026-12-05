@@ -3,10 +3,10 @@
    Point d'entrée unique pour lire les annonces.
 
    Source choisie par la variable CATALOG_SOURCE :
-   - 'demo' (défaut) : annonces d'exemple fictives, signalées et non indexées ;
-   - 'supabase'      : annonces publiées de la base (lecture publique, règles d'accès d'un visiteur).
-   Les pages sont générées au build : une nouvelle annonce publiée apparaît au déploiement suivant
-   (la revalidation automatique viendra avec le back-office).
+   - 'mixte' (défaut) : annonces publiées de la base, puis annonces d'exemple marquées « Démo » ;
+   - 'supabase'       : annonces publiées de la base uniquement (lancement public) ;
+   - 'demo'           : annonces d'exemple uniquement.
+   Les pages sont régénérées à chaque décision de modération et au plus tard toutes les 5 minutes.
    ============================================ */
 
 import { DEMO_ASSETS, IS_DEMO_CATALOG } from '@/data/demoAssets'
@@ -14,13 +14,16 @@ import { getPublicClient } from '@/lib/supabase/publicClient'
 import { sortAssets } from './filters'
 import { mapAssetRow, PUBLIC_ASSET_COLUMNS } from './mapper'
 
-const SOURCE = process.env.CATALOG_SOURCE === 'supabase' ? 'supabase' : 'demo'
+const SOURCE = ['supabase', 'demo'].includes(process.env.CATALOG_SOURCE) ? process.env.CATALOG_SOURCE : 'mixte'
 
-export const isDemoCatalog = SOURCE === 'demo' && IS_DEMO_CATALOG
+/* Le catalogue contient-il des annonces d'exemple (bandeau, non-indexation) ? */
+export const isDemoCatalog = SOURCE !== 'supabase' && IS_DEMO_CATALOG
+/* Les fiches des annonces réelles existent-elles (liens depuis la Business Room) ? */
+export const hasRealListings = SOURCE !== 'demo'
 
-async function loadAssets() {
-  if (SOURCE === 'demo') return DEMO_ASSETS
+const DEMO = DEMO_ASSETS.map((asset) => ({ ...asset, isDemo: true, photos: [] }))
 
+async function loadRealAssets() {
   const { data, error } = await getPublicClient()
     .from('assets')
     .select(PUBLIC_ASSET_COLUMNS)
@@ -28,8 +31,18 @@ async function loadAssets() {
     .order('featured', { ascending: false })
     .order('published_at', { ascending: false })
 
-  if (error) throw new Error(`Lecture du catalogue impossible : ${error.message}`)
+  if (error) {
+    /* Base injoignable (build hors ligne, pause) : le catalogue reste servi, sans les annonces réelles */
+    console.error(`[CAPEO catalogue] Lecture des annonces impossible : ${error.message}`)
+    return []
+  }
   return data.map(mapAssetRow)
+}
+
+async function loadAssets() {
+  if (SOURCE === 'demo') return DEMO
+  const real = await loadRealAssets().catch(() => [])
+  return SOURCE === 'supabase' ? real : [...real, ...DEMO.filter((demo) => !real.some((asset) => asset.slug === demo.slug))]
 }
 
 export async function getAssets({ family } = {}) {

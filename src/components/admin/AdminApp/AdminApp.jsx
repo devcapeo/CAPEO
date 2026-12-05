@@ -5,6 +5,7 @@ import Spinner from '@/components/ui/Spinner/Spinner'
 import { cx } from '@/lib/cx'
 import { PERIODS } from '@/lib/admin/period'
 import Segmented from '@/components/admin/Segmented/Segmented'
+import AdminLogin from '@/components/admin/AdminLogin/AdminLogin'
 import OverviewSection from '@/components/admin/sections/OverviewSection/OverviewSection'
 import AudienceSection from '@/components/admin/sections/AudienceSection/AudienceSection'
 import PagesSection from '@/components/admin/sections/PagesSection/PagesSection'
@@ -40,14 +41,14 @@ export default function AdminApp() {
     )
   }
 
+  if (shell.access === 'anonymous') return <AdminLogin />
+
   if (shell.access !== 'granted') {
     return (
       <div className={styles.center}>
         <p className={styles.deniedTitle}>Espace réservé à l&apos;équipe CAPEO</p>
-        <p className={styles.deniedText}>
-          {shell.access === 'anonymous' ? 'Connectez-vous avec un compte administrateur.' : "Votre compte n'a pas les droits d'administration."}
-        </p>
-        {shell.access === 'anonymous' && <Button href="/connexion?suite=%2Fadmin">Se connecter</Button>}
+        <p className={styles.deniedText}>Ce compte n&apos;a pas les droits d&apos;administration.</p>
+        <Button variant="glass" onClick={shell.signOut}>Changer de compte</Button>
       </div>
     )
   }

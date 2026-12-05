@@ -34,7 +34,6 @@ export const fetchListings = () => rpc('admin_listings')
 export const fetchListingDetail = async (id) =>
   unwrap(await supabase().from('assets').select('*').eq('id', id).maybeSingle())
 
-export const reviewProfile = (userId, status) => rpc('admin_review_profile', { p_user: userId, p_status: status })
 export const setRole = (userId, role) => rpc('admin_set_role', { p_user: userId, p_role: role })
 export const featureAsset = (assetId, days) => rpc('admin_feature_asset', { p_asset: assetId, p_days: days })
 
@@ -57,6 +56,12 @@ export async function reviewAsset(asset, action, note) {
     await authorizedPost('/api/contact?action=listing-review', { assetId: asset.id })
   }
   return status
+}
+
+/* Examen d'un profil ; une validation prévient le membre par e-mail */
+export async function reviewProfile(userId, status) {
+  await rpc('admin_review_profile', { p_user: userId, p_status: status })
+  if (status === 'approved') await authorizedPost('/api/contact?action=member-review', { userId })
 }
 
 export const revalidateCatalog = (slug) => authorizedPost('/api/admin?action=revalidate', { slug })

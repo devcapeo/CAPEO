@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation'
-import { getAssetBySlug, getAssetSlugs, getRelatedAssets, isDemoCatalog } from '@/lib/assets/catalog'
+import { getAssetBySlug, getAssetSlugs, getRelatedAssets } from '@/lib/assets/catalog'
 import { getFamily, getTypeLabel } from '@/lib/assets/labels'
 import { formatDate } from '@/lib/format'
 import Badge from '@/components/ui/Badge/Badge'
 import Breadcrumb from '@/components/common/Breadcrumb/Breadcrumb'
 import SectionHeading from '@/components/common/SectionHeading/SectionHeading'
 import AssetCover from '@/components/assets/AssetCover/AssetCover'
+import AssetGallery from '@/components/assets/AssetGallery/AssetGallery'
 import AssetGrid from '@/components/assets/AssetGrid/AssetGrid'
 import AssetContactPanel from '@/components/assets/AssetContactPanel/AssetContactPanel'
 import DemoNotice from '@/components/assets/DemoNotice/DemoNotice'
@@ -18,6 +19,7 @@ import styles from './page.module.css'
  * Une annonce inconnue renvoie une 404.
  */
 export const dynamicParams = true
+export const revalidate = 300
 
 export async function generateStaticParams() {
   const slugs = await getAssetSlugs()
@@ -33,7 +35,7 @@ export async function generateMetadata({ params }) {
     title: `${asset.title} — ${asset.city}`,
     description: asset.summary,
     alternates: { canonical: `/actifs/${asset.slug}` },
-    robots: isDemoCatalog ? { index: false, follow: true } : undefined,
+    robots: asset.isDemo ? { index: false, follow: true } : undefined,
   }
 }
 
@@ -56,11 +58,15 @@ export default async function AssetPage({ params }) {
           { label: asset.title },
         ]}
       />
-      {isDemoCatalog && <DemoNotice />}
+      {asset.isDemo && <DemoNotice />}
 
       <div className={styles.layout}>
         <article className={styles.main}>
-          <AssetCover seed={asset.slug} type={asset.type} label="Photos fournies à la publication" className={styles.cover} />
+          {asset.photos.length > 0 ? (
+            <AssetGallery photos={asset.photos} title={asset.title} />
+          ) : (
+            <AssetCover seed={asset.slug} type={asset.type} label={asset.isDemo ? 'Annonce d’exemple' : 'Photos à venir'} className={styles.cover} />
+          )}
 
           <header className={styles.header}>
             <p className={styles.meta}>

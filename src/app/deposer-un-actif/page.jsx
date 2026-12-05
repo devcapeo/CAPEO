@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import Card from '@/components/ui/Card/Card'
 import SectionHeading from '@/components/common/SectionHeading/SectionHeading'
 import ListingGate from '@/components/listing/ListingGate/ListingGate'
@@ -13,7 +14,7 @@ export const metadata = {
 const STEPS = [
   'Vous décrivez votre actif : brouillon enregistrable à tout moment.',
   'Vous soumettez l’annonce : notre équipe l’examine, une par une.',
-  'Après validation et vérification de votre identité, l’annonce est publiée.',
+  'Après validation de l’annonce et de votre profil, elle est publiée.',
   'Seuls les acquéreurs vérifiés peuvent vous contacter ou rejoindre la Business Room.',
 ]
 
@@ -37,7 +38,9 @@ export default function PublishPage() {
 
       <div className={styles.layout}>
         <div className={styles.main}>
-          <ListingGate />
+          <Suspense>
+            <ListingGate />
+          </Suspense>
         </div>
 
         <aside className={styles.aside}>

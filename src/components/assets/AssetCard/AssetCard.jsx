@@ -15,8 +15,13 @@ export default function AssetCard({ asset }) {
     <article className={styles.card}>
       <Link href={`/actifs/${asset.slug}`} className={styles.link}>
         <div className={styles.media}>
-          <AssetCover seed={asset.slug} type={asset.type} className={styles.cover} />
+          {asset.photos?.length > 0 ? (
+            <img src={asset.photos[0]} alt="" className={styles.photo} loading="lazy" decoding="async" />
+          ) : (
+            <AssetCover seed={asset.slug} type={asset.type} className={styles.cover} />
+          )}
           <div className={styles.badges}>
+            {asset.isDemo && <Badge tone="neutral">Démo</Badge>}
             {asset.featured && <Badge tone="gold">Mise en avant</Badge>}
             {asset.coAcquisition && <Badge tone="cobalt">Co-acquisition ouverte</Badge>}
           </div>

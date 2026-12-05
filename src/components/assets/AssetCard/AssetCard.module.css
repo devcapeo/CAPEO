@@ -28,6 +28,14 @@
   aspect-ratio: 400 / 260;
 }
 
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 400 / 260;
+  object-fit: cover;
+  background: var(--navy-900);
+}
+
 .badges {
   position: absolute;
   top: var(--space-3);

@@ -76,7 +76,7 @@ export default function RoomThread({ messages, userId, sellerId, nameOf, canWrit
           </div>
         </form>
       ) : (
-        <p className={styles.locked}>Vérifiez votre identité depuis votre espace pour écrire dans la Business Room.</p>
+        <p className={styles.locked}>Votre profil doit être validé par l’équipe CAPEO pour écrire dans la Business Room.</p>
       )}
     </Card>
   )
