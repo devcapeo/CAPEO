@@ -6,7 +6,7 @@ import Segmented from '@/components/admin/Segmented/Segmented'
 import Badge from '@/components/ui/Badge/Badge'
 import SectionState from '@/components/admin/sections/SectionState/SectionState'
 import MemberDrawer from '@/components/admin/sections/MemberDrawer/MemberDrawer'
-import { KYC_LABELS, REVIEW_LABELS, formatDate, formatNumber, formatRelative } from '@/lib/admin/period'
+import { REVIEW_LABELS, formatDate, formatNumber, formatRelative } from '@/lib/admin/period'
 import { MEMBER_FILTERS, memberName, useMembers } from './membersSection.logic'
 import styles from './MembersSection.module.css'
 
@@ -26,8 +26,17 @@ const COLUMNS = [
   },
   { key: 'email', label: 'E-mail', render: (row) => row.email, csv: (row) => row.email, sortable: true },
   { key: 'member_kind', label: 'Type', render: (row) => (row.member_kind === 'professionnel' ? `Pro${row.company_name ? ` · ${row.company_name}` : ''}` : 'Particulier'), csv: (row) => row.member_kind },
-  { key: 'kyc_status', label: 'Identité', render: (row) => <Badge tone={KYC_LABELS[row.kyc_status].tone}>{KYC_LABELS[row.kyc_status].label}</Badge>, csv: (row) => KYC_LABELS[row.kyc_status].label },
-  { key: 'review_status', label: 'Examen', render: (row) => <Badge tone={REVIEW_LABELS[row.review_status].tone}>{REVIEW_LABELS[row.review_status].label}</Badge>, csv: (row) => REVIEW_LABELS[row.review_status].label },
+  {
+    key: 'review_status',
+    label: 'Vérification',
+    render: (row) =>
+      row.identity_submitted_at && row.review_status === 'pending' ? (
+        <Badge tone="gold" dot>Pièce à vérifier</Badge>
+      ) : (
+        <Badge tone={REVIEW_LABELS[row.review_status].tone}>{REVIEW_LABELS[row.review_status].label}</Badge>
+      ),
+    csv: (row) => (row.identity_submitted_at ? 'Pièce à vérifier' : REVIEW_LABELS[row.review_status].label),
+  },
   { key: 'created_at', label: 'Inscription', sortValue: (row) => row.created_at, render: (row) => formatDate(row.created_at), csv: (row) => row.created_at },
   { key: 'last_seen', label: 'Dernière visite', sortValue: (row) => row.last_seen ?? row.last_sign_in_at ?? '', render: (row) => formatRelative(row.last_seen ?? row.last_sign_in_at), csv: (row) => row.last_seen ?? row.last_sign_in_at ?? '' },
   { key: 'pageviews', label: 'Pages vues', align: 'right', mono: true, sortValue: (row) => Number(row.pageviews), render: (row) => formatNumber(row.pageviews) },

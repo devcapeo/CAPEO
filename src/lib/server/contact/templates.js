@@ -91,16 +91,33 @@ export function listingReviewedEmail({ assetTitle, status, note, url }) {
   }
 }
 
-export function memberApprovedEmail({ firstName, url }) {
+export function memberApprovedEmail({ firstName, url, documentDeleted }) {
   return {
     subject: 'Votre profil CAPEO est validé',
     ...layout({
       title: `Bienvenue dans le cercle CAPEO${firstName ? `, ${firstName}` : ''}`,
       lines: [
-        "L'équipe CAPEO a validé votre profil.",
+        "L'équipe CAPEO a vérifié et validé votre profil.",
+        ...(documentDeleted ? ['Comme prévu, votre pièce d’identité a été supprimée de nos serveurs : nous ne conservons que le résultat de la vérification.'] : []),
         'Vous pouvez désormais contacter les vendeurs, demander l’accès aux Business Rooms et publier vos actifs.',
       ],
       cta: 'Explorer les actifs',
+      url,
+    }),
+  }
+}
+
+export function memberRejectedEmail({ firstName, url, documentDeleted }) {
+  return {
+    subject: 'Vérification de votre profil CAPEO',
+    ...layout({
+      title: `Votre vérification n’a pas abouti${firstName ? `, ${firstName}` : ''}`,
+      lines: [
+        'Nous n’avons pas pu valider votre profil : le document était illisible, incomplet ou non conforme.',
+        ...(documentDeleted ? ['La pièce envoyée a été supprimée de nos serveurs.'] : []),
+        'Vous pouvez envoyer une nouvelle pièce depuis votre espace, ou nous répondre pour en savoir plus.',
+      ],
+      cta: 'Ouvrir mon espace',
       url,
     }),
   }

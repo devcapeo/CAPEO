@@ -15,9 +15,9 @@ export const KYC_LABELS = {
 }
 
 export const REVIEW_LABELS = {
-  pending: { tone: 'cobalt', label: 'En examen', text: "Un membre de l'équipe CAPEO examine votre profil, en général sous 48 heures, et peut vous appeler pour confirmer votre identité. Une fois validé, vous pourrez contacter les vendeurs et rejoindre les Business Rooms." },
+  pending: { tone: 'cobalt', label: 'À faire', text: "Chaque membre de CAPEO est vérifié par notre équipe. Envoyez votre pièce d'identité : nous la contrôlons sous 48 heures, puis nous la supprimons aussitôt. Une fois validé, vous pourrez contacter les vendeurs et rejoindre les Business Rooms." },
   approved: { tone: 'success', label: 'Validé', text: 'Votre profil a été validé par notre équipe : vous pouvez contacter les vendeurs et rejoindre les Business Rooms.' },
-  rejected: { tone: 'danger', label: 'Non validé', text: 'Votre profil n’a pas été validé. Contactez-nous pour en savoir plus.' },
+  rejected: { tone: 'danger', label: 'Non validé', text: 'La vérification n’a pas abouti (document illisible, incomplet ou non conforme) ; la pièce envoyée a été supprimée. Vous pouvez en envoyer une nouvelle.' },
 }
 
 export const LISTING_STATUS = {

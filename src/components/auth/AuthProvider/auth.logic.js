@@ -5,7 +5,7 @@ import { getBrowserClient } from '@/lib/supabase/browserClient'
 
 export const AuthContext = createContext(null)
 
-const PROFILE_COLUMNS = 'first_name, last_name, member_kind, company_name, phone, kyc_status, review_status, role, created_at'
+const PROFILE_COLUMNS = 'first_name, last_name, member_kind, company_name, phone, kyc_status, review_status, role, created_at, identity_submitted_at, identity_deleted_at'
 
 /**
  * État d'authentification du navigateur :

@@ -178,6 +178,7 @@ export const ACTION_LABELS = {
   room_document: 'Document déposé',
   room_intention: 'Intention déclarée',
   room_leave: 'Business Room quittée',
+  identity_submit: "Pièce d'identité envoyée",
   page_view: 'Page vue',
   page_leave: 'Fin de page',
   click: 'Clic',
@@ -204,8 +205,8 @@ export const KYC_LABELS = {
 }
 
 export const REVIEW_LABELS = {
-  pending: { label: 'À examiner', tone: 'gold' },
-  approved: { label: 'Validé', tone: 'success' },
+  pending: { label: 'En attente', tone: 'neutral' },
+  approved: { label: 'Vérifié', tone: 'success' },
   rejected: { label: 'Refusé', tone: 'danger' },
 }
 

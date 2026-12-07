@@ -8,11 +8,13 @@ import Spinner from '@/components/ui/Spinner/Spinner'
 import SectionHeading from '@/components/common/SectionHeading/SectionHeading'
 import FormStatus from '@/components/auth/FormStatus/FormStatus'
 import { IDENTITY_MODE } from '@/config/verification'
+import IdentityUpload from '@/components/account/IdentityUpload/IdentityUpload'
+import { formatDate } from '@/lib/format'
 import { KYC_LABELS, LISTING_STATUS, REVIEW_LABELS, useAccount } from './accountOverview.logic'
 import styles from './AccountOverview.module.css'
 
 export default function AccountOverview() {
-  const { status, user, profile, listings, favoritesCount, rooms, verification, startVerification, signOut } = useAccount()
+  const { status, user, profile, listings, favoritesCount, rooms, verification, startVerification, signOut, refreshProfile } = useAccount()
 
   if (status !== 'authenticated') {
     return (
@@ -25,7 +27,12 @@ export default function AccountOverview() {
   const kycStatus = profile?.kyc_status ?? 'not_started'
   const kyc = KYC_LABELS[kycStatus]
   const canVerify = kycStatus === 'not_started' || kycStatus === 'rejected'
-  const review = REVIEW_LABELS[profile?.review_status ?? 'pending']
+  const reviewStatus = profile?.review_status ?? 'pending'
+  const waitingReview = reviewStatus === 'pending' && Boolean(profile?.identity_submitted_at)
+  const review = waitingReview
+    ? { tone: 'cobalt', label: 'En vérification', text: `Pièce reçue le ${formatDate(profile.identity_submitted_at)}. Notre équipe la contrôle sous 48 heures et la supprime dès la vérification faite ; vous serez prévenu par e-mail.` }
+    : REVIEW_LABELS[reviewStatus]
+  const canSendIdentity = IDENTITY_MODE === 'equipe' && !waitingReview && reviewStatus !== 'approved'
 
   return (
     <div className={styles.wrapper}>
@@ -57,6 +64,10 @@ export default function AccountOverview() {
             <Badge tone={review.tone} dot>{review.label}</Badge>
           </div>
           <p className={styles.text}>{review.text}</p>
+          {reviewStatus === 'approved' && profile?.identity_deleted_at && (
+            <p className={styles.text}>Votre pièce d&apos;identité a été supprimée le {formatDate(profile.identity_deleted_at)}.</p>
+          )}
+          {canSendIdentity && <IdentityUpload userId={user.id} onSubmitted={refreshProfile} />}
         </Card>
 
         <Card padding="lg" className={styles.card}>

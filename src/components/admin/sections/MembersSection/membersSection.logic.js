@@ -6,6 +6,7 @@ import { useAdminQuery } from '@/lib/admin/useAdminQuery'
 
 export const MEMBER_FILTERS = [
   { value: 'all', label: 'Tous' },
+  { value: 'identity', label: 'Pièce à vérifier' },
   { value: 'review', label: 'Profils à examiner' },
   { value: 'verified', label: 'Identité vérifiée' },
   { value: 'unverified', label: 'Non vérifiés' },
@@ -15,6 +16,7 @@ export const MEMBER_FILTERS = [
 
 const MATCHERS = {
   all: () => true,
+  identity: (member) => Boolean(member.identity_submitted_at),
   review: (member) => member.review_status === 'pending',
   verified: (member) => member.kyc_status === 'verified',
   unverified: (member) => member.kyc_status !== 'verified',

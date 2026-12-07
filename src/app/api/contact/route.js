@@ -6,8 +6,8 @@
         corps : { assetId, event: 'request' | 'decision' | 'message' | 'document', targetUserId? }
    POST /api/contact?action=listing-review  → informe le vendeur de la décision de modération (admin)
         corps : { assetId }
-   POST /api/contact?action=member-review   → informe un membre que son profil est validé (admin)
-        corps : { userId }
+   POST /api/contact?action=member-review   → informe un membre de la décision sur son profil (admin)
+        corps : { userId, documentDeleted }
    ============================================ */
 
 import { readServerEnv } from '@/lib/server/env'
@@ -15,7 +15,7 @@ import { json, jsonError } from '@/lib/server/http'
 import { createAdminClient, getUserFromRequest } from '@/lib/server/supabaseAdmin'
 import { notifyRoomEvent, ROOM_EVENTS } from '@/lib/server/contact/roomNotifications'
 import { sendEmail } from '@/lib/server/contact/resend'
-import { listingReviewedEmail, memberApprovedEmail } from '@/lib/server/contact/templates'
+import { listingReviewedEmail, memberApprovedEmail, memberRejectedEmail } from '@/lib/server/contact/templates'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -78,15 +78,20 @@ async function memberReview(request) {
   const { data: me } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle()
   if (me?.role !== 'admin') return jsonError(403, 'Accès réservé à l’équipe CAPEO.')
 
-  const { userId } = await request.json().catch(() => ({}))
+  const { userId, documentDeleted } = await request.json().catch(() => ({}))
   if (!UUID.test(userId ?? '')) return jsonError(400, 'Requête invalide.')
 
   const { data: profile } = await admin.from('profiles').select('first_name, review_status').eq('id', userId).maybeSingle()
-  if (profile?.review_status !== 'approved') return json({ sent: 0 })
+  if (!['approved', 'rejected'].includes(profile?.review_status)) return json({ sent: 0 })
   const { data: member } = await admin.auth.admin.getUserById(userId)
   if (!member?.user?.email) return json({ sent: 0 })
 
-  const mail = memberApprovedEmail({ firstName: profile.first_name, url: `${new URL(request.url).origin}/actifs` })
+  const origin = new URL(request.url).origin
+  const details = { firstName: profile.first_name, documentDeleted: documentDeleted === true }
+  const mail =
+    profile.review_status === 'approved'
+      ? memberApprovedEmail({ ...details, url: `${origin}/actifs` })
+      : memberRejectedEmail({ ...details, url: `${origin}/espace` })
   return json({ sent: Number(await sendEmail(values.resendApiKey, { to: member.user.email, ...mail })) })
 }
 

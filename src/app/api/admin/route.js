@@ -11,6 +11,7 @@ import { readServerEnv } from '@/lib/server/env'
 import { json, jsonError } from '@/lib/server/http'
 import { createAdminClient, getUserFromRequest } from '@/lib/server/supabaseAdmin'
 import { isBot, readBatch, toRows } from '@/lib/server/admin/collect'
+import { purgeOldIdentityDocuments } from '@/lib/server/admin/identityPurge'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -49,8 +50,9 @@ async function collect(request) {
     if (error) console.error('[CAPEO api/admin collect]', error.message)
   }
 
-  /* Conservation limitée à 25 mois : purge occasionnelle */
+  /* Purges occasionnelles : mesure d'audience au-delà de 25 mois, pièces d'identité non traitées après 30 jours */
   if (Math.random() < 0.005) await admin.rpc('purge_old_analytics')
+  if (Math.random() < 0.02) await purgeOldIdentityDocuments(admin).catch(() => 0)
 
   return noContent()
 }

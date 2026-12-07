@@ -13,7 +13,7 @@ export const CONFIDENTIALITE = {
       title: 'Données collectées',
       list: [
         'Compte : nom, prénom, adresse e-mail, téléphone, type de profil (vendeur, acquéreur).',
-        "Vérification d'identité : pièce d'identité et contrôle de présence, traités par notre prestataire spécialisé. CAPEO conserve le résultat de la vérification, pas les images des pièces.",
+        "Vérification d'identité : la pièce d'identité que vous déposez dans votre espace est stockée dans un espace privé, consultée uniquement par l'équipe CAPEO, puis supprimée dès la décision (validation ou refus), au plus tard 30 jours après son dépôt. Vous en êtes informé par e-mail. CAPEO conserve seulement le résultat et la date de la vérification.",
         'Annonces : descriptions, photographies, documents et indicateurs fournis par le vendeur.',
         "Business Room : messages, documents partagés et intentions d'apport déclarées.",
         'Paiements des options payantes : traités par Stripe. CAPEO ne conserve aucune donnée de carte bancaire.',
@@ -36,6 +36,7 @@ export const CONFIDENTIALITE = {
       title: 'Durées de conservation',
       list: [
         'Compte et Business Room : pendant toute la durée du compte, puis [À compléter] ans à titre probatoire.',
+        "Pièce d'identité : jusqu'à la décision de l'équipe, 30 jours au plus.",
         "Résultat de la vérification d'identité : pendant toute la durée du compte, puis [À compléter].",
         'Pièces comptables : dix ans.',
         'Journaux techniques : douze mois maximum.',
@@ -45,7 +46,7 @@ export const CONFIDENTIALITE = {
     {
       title: 'Destinataires et sous-traitants',
       paragraphs: [
-        "Vos données ne sont jamais vendues. Elles sont accessibles à l'équipe CAPEO habilitée et à nos sous-traitants : Supabase (base de données et authentification), Vercel (hébergement), Stripe (paiements), Resend (e-mails transactionnels), [À compléter : prestataire de vérification d'identité].",
+        "Vos données ne sont jamais vendues. Elles sont accessibles à l'équipe CAPEO habilitée et à nos sous-traitants : Supabase (base de données et authentification), Vercel (hébergement), Stripe (paiements), Resend (e-mails transactionnels), Stripe Identity si la vérification automatique est activée.",
         "Les autres membres ne voient que les informations que vous publiez ou partagez dans une Business Room. Vos pièces d'identité ne sont jamais visibles des autres membres.",
       ],
     },

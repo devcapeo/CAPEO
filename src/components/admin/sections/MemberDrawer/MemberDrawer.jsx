@@ -92,11 +92,36 @@ export default function MemberDrawer({ member, onClose, onChanged }) {
       <FormStatus tone="error">{detail.actionError}</FormStatus>
 
       <div className={styles.badges}>
-        <Badge tone={KYC_LABELS[member.kyc_status].tone}>Identité : {KYC_LABELS[member.kyc_status].label}</Badge>
-        <Badge tone={REVIEW_LABELS[member.review_status].tone}>Examen : {REVIEW_LABELS[member.review_status].label}</Badge>
+        {member.kyc_status !== 'not_started' && <Badge tone={KYC_LABELS[member.kyc_status].tone}>Stripe Identity : {KYC_LABELS[member.kyc_status].label}</Badge>}
+        <Badge tone={REVIEW_LABELS[member.review_status].tone}>Vérification équipe : {REVIEW_LABELS[member.review_status].label}</Badge>
         {member.role === 'admin' && <Badge tone="gold">Admin</Badge>}
         {!member.email_confirmed_at && <Badge tone="danger">E-mail non confirmé</Badge>}
       </div>
+
+      {member.identity_submitted_at && (
+        <section className={styles.identity}>
+          <p className={styles.blockTitle}>Pièce d&apos;identité à vérifier</p>
+          <p className={styles.hint}>
+            Déposée le {formatDateTime(member.identity_submitted_at)}. Vérifiez que le nom correspond au profil, que le document est lisible et en cours de validité.
+            « Valider » ou « Refuser » supprime définitivement la pièce et prévient le membre par e-mail.
+          </p>
+          {detail.documents.loading && !detail.documents.data ? (
+            <Spinner />
+          ) : (
+            <div className={styles.docs}>
+              {(detail.documents.data ?? []).map((doc, index) => (
+                <Button key={doc.path} size="sm" variant="glass" onClick={() => detail.openDocument(doc.path)}>
+                  Ouvrir le fichier {index + 1}
+                </Button>
+              ))}
+              {detail.documents.data?.length === 0 && <p className={styles.hint}>Aucun fichier trouvé.</p>}
+            </div>
+          )}
+        </section>
+      )}
+      {!member.identity_submitted_at && member.identity_deleted_at && (
+        <p className={styles.hint}>Pièce d&apos;identité vérifiée puis supprimée le {formatDateTime(member.identity_deleted_at)}.</p>
+      )}
 
       <dl className={styles.fields}>
         <Field label="Type">{member.member_kind === 'professionnel' ? 'Professionnel' : 'Particulier'}</Field>

@@ -4,6 +4,7 @@
    ============================================ */
 
 import { getBrowserClient } from '@/lib/supabase/browserClient'
+import { deleteIdentityDocuments } from '@/lib/identity/documents'
 
 const supabase = () => getBrowserClient()
 
@@ -26,7 +27,17 @@ export const fetchHeatmap = (period) => rpc('admin_heatmap', range(period))
 export const fetchFunnel = (period) => rpc('admin_funnel', range(period))
 export const fetchAssetStats = (period) => rpc('admin_asset_stats', range(period))
 export const fetchLive = () => rpc('admin_live')
-export const fetchMembers = () => rpc('admin_members')
+/* Membres + état de la pièce d'identité (lu dans profiles grâce à la politique de lecture admin) */
+export async function fetchMembers() {
+  const [members, identity] = await Promise.all([
+    rpc('admin_members'),
+    supabase().from('profiles').select('id, identity_submitted_at, identity_deleted_at').then(unwrap),
+  ])
+  const byId = new Map((identity ?? []).map((row) => [row.id, row]))
+  return members
+    .map((member) => ({ ...member, ...(byId.get(member.id) ?? {}) }))
+    .sort((a, b) => (b.identity_submitted_at ? 1 : 0) - (a.identity_submitted_at ? 1 : 0))
+}
 export const fetchJourney = (userId) => rpc('admin_member_journey', { p_user: userId, p_limit: 800 })
 export const fetchRooms = () => rpc('admin_rooms')
 export const fetchListings = () => rpc('admin_listings')
@@ -58,10 +69,14 @@ export async function reviewAsset(asset, action, note) {
   return status
 }
 
-/* Examen d'un profil ; une validation prévient le membre par e-mail */
+/*
+ * Examen d'un profil. Avant toute décision, la pièce d'identité éventuelle est supprimée
+ * (la base refuse la décision tant qu'elle existe) ; le membre est prévenu par e-mail.
+ */
 export async function reviewProfile(userId, status) {
+  const deleted = status === 'pending' ? 0 : await deleteIdentityDocuments(userId)
   await rpc('admin_review_profile', { p_user: userId, p_status: status })
-  if (status === 'approved') await authorizedPost('/api/contact?action=member-review', { userId })
+  if (status !== 'pending') await authorizedPost('/api/contact?action=member-review', { userId, documentDeleted: deleted > 0 })
 }
 
 export const revalidateCatalog = (slug) => authorizedPost('/api/admin?action=revalidate', { slug })

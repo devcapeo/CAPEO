@@ -4,12 +4,17 @@ import { useMemo, useState } from 'react'
 import * as adminApi from '@/lib/admin/api'
 import { useAdminQuery } from '@/lib/admin/useAdminQuery'
 import { formatDate } from '@/lib/admin/period'
+import { identityDocumentUrl, listIdentityDocuments } from '@/lib/identity/documents'
 
 /* Parcours du membre groupé par jour, avec synthèse de ses habitudes */
 export function useMemberDetail(member, onChanged) {
   const [pending, setPending] = useState(null)
   const [actionError, setActionError] = useState(null)
   const journey = useAdminQuery(() => (member ? adminApi.fetchJourney(member.id) : Promise.resolve([])), [member?.id])
+  const documents = useAdminQuery(
+    () => (member?.identity_submitted_at ? listIdentityDocuments(member.id) : Promise.resolve([])),
+    [member?.id, member?.identity_submitted_at]
+  )
 
   const summary = useMemo(() => {
     const events = journey.data ?? []
@@ -54,6 +59,15 @@ export function useMemberDetail(member, onChanged) {
   }
 
   return {
+    documents,
+    async openDocument(path) {
+      setActionError(null)
+      try {
+        window.open(await identityDocumentUrl(path), '_blank', 'noopener')
+      } catch (error) {
+        setActionError(error?.message ?? 'Document introuvable.')
+      }
+    },
     journey,
     summary,
     pending,
