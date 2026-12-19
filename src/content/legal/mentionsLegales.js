@@ -15,7 +15,7 @@ export const MENTIONS_LEGALES = {
       title: 'Hébergement',
       paragraphs: [
         'Le site est hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (vercel.com).',
-        'Les données de la plateforme sont hébergées par Supabase Inc. dans un centre de données situé dans l’Union européenne [À compléter : région retenue lors de la création du projet].',
+        'Les données de la plateforme sont hébergées par Supabase Inc. dans un centre de données situé dans l’Union européenne (région de Paris).',
       ],
     },
     {

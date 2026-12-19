@@ -5,19 +5,23 @@
    - session = 30 minutes d'inactivité ;
    - pages vues, temps passé (onglet visible), défilement, clics, actions clés ;
    - jamais le contenu d'un champ de saisie.
-   Opposition : réglage sur la page Confidentialité, ou signal GPC du navigateur.
+   Rien n'est mesuré ni stocké avant l'accord du visiteur (bandeau), valable 6 mois.
+   Retrait : réglage sur la page Confidentialité. Le signal GPC du navigateur vaut refus.
    Les visites de l'équipe CAPEO (admins) ne sont pas comptées.
    ============================================ */
 
 import { getBrowserClient } from '@/lib/supabase/browserClient'
 
 const ENDPOINT = '/api/admin?action=collect'
-const KEYS = { visitor: 'capeo_vid', session: 'capeo_sid', optOut: 'capeo_no_track', staff: 'capeo_staff' }
+const KEYS = { visitor: 'capeo_vid', session: 'capeo_sid', consent: 'capeo_consent', optOut: 'capeo_no_track', staff: 'capeo_staff' }
 const VISITOR_TTL = 395 * 24 * 3600 * 1000
+const CONSENT_TTL = 182 * 24 * 3600 * 1000
 const SESSION_TTL = 30 * 60 * 1000
 const FLUSH_DELAY = 4000
 const MAX_BATCH = 25
 const TRACKED_HOSTS = ['capeo.org', 'www.capeo.org']
+
+export const CONSENT_EVENT = 'capeo:consent'
 
 let queue = []
 let flushTimer = null
@@ -81,24 +85,31 @@ function touchSession() {
   return { id, isNew: true }
 }
 
-export function isOptedOut() {
-  return storage.get(KEYS.optOut) === true
+/* 'granted' | 'denied' | null (pas encore de choix, ou choix de plus de 6 mois) */
+export function getConsent() {
+  if (typeof window === 'undefined') return null
+  if (navigator.globalPrivacyControl === true) return 'denied'
+  const stored = storage.get(KEYS.consent)
+  if (stored?.value && Date.now() - stored.at < CONSENT_TTL) return stored.value
+  /* Opposition enregistrée avant l'arrivée du bandeau : toujours respectée */
+  return storage.get(KEYS.optOut) === true ? 'denied' : null
 }
 
-export function setOptOut(value) {
-  if (value) {
-    storage.set(KEYS.optOut, true)
+export function setConsent(granted) {
+  storage.set(KEYS.consent, { value: granted ? 'granted' : 'denied', at: Date.now() })
+  storage.remove(KEYS.optOut)
+  if (!granted) {
     queue = []
-  } else {
-    storage.remove(KEYS.optOut)
+    storage.remove(KEYS.visitor)
+    storage.remove(KEYS.session)
   }
+  window.dispatchEvent(new Event(CONSENT_EVENT))
 }
 
 function trackingAllowed() {
   if (typeof window === 'undefined' || excluded) return false
   if (!TRACKED_HOSTS.includes(window.location.hostname) && !window.__CAPEO_TRACK_ANY_HOST__) return false
-  if (navigator.globalPrivacyControl === true) return false
-  if (isOptedOut() || storage.get(KEYS.staff) === true) return false
+  if (getConsent() !== 'granted' || storage.get(KEYS.staff) === true) return false
   return true
 }
 
@@ -149,6 +160,7 @@ export function flush(useBeacon = false) {
 /* ---------- API publique ---------- */
 
 export function trackPageView(path) {
+  if (!trackingAllowed()) return
   const session = touchSession()
   const event = { e: 'page_view', p: path, a: assetSlugFromPath(path) }
 

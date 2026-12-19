@@ -32,7 +32,7 @@ export const CGU = {
     {
       title: 'Inscription et vérification d’identité',
       paragraphs: [
-        "La vérification d'identité est obligatoire avant toute prise de contact avec un autre membre. Elle est réalisée par un prestataire spécialisé [À compléter : nom du prestataire]. CAPEO peut refuser ou suspendre un compte dont l'identité ne peut être vérifiée.",
+        "La vérification d'identité est obligatoire avant toute prise de contact avec un autre membre. Elle est réalisée par l'équipe CAPEO à partir de la pièce d'identité que vous déposez, supprimée dès la décision. CAPEO peut refuser ou suspendre un compte dont l'identité ne peut être vérifiée.",
         'Chaque profil est examiné par un membre de notre équipe. Cet examen porte sur l’identité et le sérieux du profil ; il ne constitue pas une garantie de solvabilité.',
       ],
     },

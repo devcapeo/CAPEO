@@ -110,7 +110,7 @@ export const FAQ = [
   {
     question: 'Pourquoi vérifier mon identité avant de contacter quelqu’un ?',
     answer:
-      "Pour que chaque échange ait lieu entre personnes identifiées. Ce contrôle filtre les demandes non sérieuses sans faire payer l'accès. La vérification est réalisée par un prestataire spécialisé ; vos pièces ne sont jamais montrées aux autres membres.",
+      "Pour que chaque échange ait lieu entre personnes identifiées. Ce contrôle filtre les demandes non sérieuses sans faire payer l'accès. La vérification est réalisée par l'équipe CAPEO ; votre pièce est supprimée dès la décision et n'est jamais montrée aux autres membres.",
   },
   {
     question: 'Qui vérifie les annonces, et que garantit cette vérification ?',

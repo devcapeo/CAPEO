@@ -3,18 +3,21 @@
 import { useEffect, useState } from 'react'
 import Card from '@/components/ui/Card/Card'
 import Checkbox from '@/components/ui/Checkbox/Checkbox'
-import { isOptedOut, setOptOut } from '@/lib/analytics/tracker'
+import { CONSENT_EVENT, getConsent, setConsent } from '@/lib/analytics/tracker'
 import styles from './AnalyticsOptOut.module.css'
 
-/* Opposition à la mesure d'audience, mémorisée dans ce navigateur */
+/* Accord ou retrait pour la mesure d'audience, mémorisé dans ce navigateur */
 export default function AnalyticsOptOut() {
-  const [optedOut, setOptedOut] = useState(null)
+  const [accepted, setAccepted] = useState(null)
 
   useEffect(() => {
-    setOptedOut(isOptedOut())
+    const read = () => setAccepted(getConsent() === 'granted')
+    read()
+    window.addEventListener(CONSENT_EVENT, read)
+    return () => window.removeEventListener(CONSENT_EVENT, read)
   }, [])
 
-  if (optedOut === null) return null
+  if (accepted === null) return null
 
   return (
     <div id="mesure-audience" className={styles.wrapper}>
@@ -22,15 +25,12 @@ export default function AnalyticsOptOut() {
       <p className={styles.title}>Mesure d&apos;audience</p>
       <p className={styles.text}>
         CAPEO mesure la fréquentation de son site par ses propres moyens : pages vues, temps passé, clics. Aucune adresse IP
-        n&apos;est conservée et aucune donnée n&apos;est transmise à un tiers. Vous pouvez vous y opposer pour ce navigateur.
+        n&apos;est conservée et aucune donnée n&apos;est transmise à un tiers. Rien n'est mesuré sans votre accord, que vous pouvez retirer ici à tout moment.
       </p>
       <Checkbox
-        label="Ne pas mesurer mes visites sur ce navigateur"
-        value={optedOut}
-        onChange={(event) => {
-          setOptOut(event.target.checked)
-          setOptedOut(event.target.checked)
-        }}
+        label="J'accepte la mesure de mes visites sur ce navigateur"
+        value={accepted}
+        onChange={(event) => setConsent(event.target.checked)}
       />
     </Card>
     </div>
