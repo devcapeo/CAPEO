@@ -28,7 +28,7 @@ export const CONFIDENTIALITE = {
         "Vérifier l'identité des membres avant tout contact : intérêt légitime (sécurité et confiance du cercle).",
         'Examiner les profils et les annonces, prévenir la fraude : intérêt légitime.',
         'Facturer les options payantes et tenir la comptabilité : obligation légale.',
-        "Mesurer et améliorer la fréquentation et l'ergonomie du site : intérêt légitime. Vous pouvez vous y opposer à tout moment (réglage en bas de cette page).",
+        "Mesurer et améliorer la fréquentation et l'ergonomie du site : votre consentement, demandé à la première visite et conservé 6 mois. Vous pouvez le retirer à tout moment (réglage en bas de cette page).",
         "Vous envoyer des e-mails de service (notifications, sécurité) : exécution du contrat. Toute communication commerciale requiert votre consentement.",
       ],
     },
@@ -65,7 +65,7 @@ export const CONFIDENTIALITE = {
     {
       title: 'Cookies',
       paragraphs: [
-        "CAPEO n'utilise que les cookies strictement nécessaires au fonctionnement du service (session, authentification, sécurité). Aucun traceur publicitaire n'est déposé. La mesure d'audience est réalisée par CAPEO elle-même (identifiant aléatoire stocké dans votre navigateur, sans adresse IP ni transmission à un tiers) ; vous pouvez la refuser grâce au réglage en bas de cette page. Le signal « Global Privacy Control » de votre navigateur est respecté.",
+        "CAPEO n'utilise que les cookies strictement nécessaires au fonctionnement du service (session, authentification, sécurité). Aucun traceur publicitaire n'est déposé. La mesure d'audience est réalisée par CAPEO elle-même (identifiant aléatoire stocké dans votre navigateur, sans adresse IP ni transmission à un tiers), uniquement si vous l'acceptez ; vous pouvez changer d'avis grâce au réglage en bas de cette page. Le signal « Global Privacy Control » de votre navigateur est respecté.",
       ],
     },
   ],

@@ -84,7 +84,7 @@ Webhook Stripe à déclarer : `https://<domaine>/api/compte?action=stripe-webhoo
 
 `/admin`, réservé aux profils `role = 'admin'` (contrôlé en base par chaque fonction `admin_*`).
 Analyse : vue d'ensemble, audience, pages et fiches, clics et conversions, en direct. Gestion : membres (parcours complet), modération des annonces, Business Rooms (compteurs uniquement).
-Mesure d'audience : table `analytics_events`, sans IP ni service tiers, conservation 25 mois, opposition sur /confidentialite, visites des admins exclues, collecte active sur capeo.org uniquement.
+Mesure d'audience : table `analytics_events`, sans IP ni service tiers, conservation 25 mois, uniquement après accord du visiteur (bandeau, valable 6 mois ; retrait sur /confidentialite), visites des admins exclues, collecte active sur capeo.org uniquement.
 
 ## Lancement : vérification par l'équipe
 
